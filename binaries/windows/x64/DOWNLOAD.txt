@@ -1,0 +1,31 @@
+================================================================
+FFmpeg for WINDOWS (x64)
+================================================================
+
+Place these files in THIS folder:
+  - ffmpeg.exe
+  - ffprobe.exe
+
+Download Link (choose one):
+
+  [BtbN - Recommended]
+  https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-win64-gpl.zip
+
+  [Gyan.dev - Alternative]
+  https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip
+
+How to install:
+  1. Download the ZIP file above.
+  2. Extract it anywhere.
+  3. Open the extracted folder and go into the "bin" directory.
+  4. Copy "ffmpeg.exe" and "ffprobe.exe".
+  5. Paste both files into THIS folder.
+  6. Delete this DOWNLOAD.txt file (optional).
+
+Verify:
+  Open PowerShell in this folder and run:
+      .\ffmpeg.exe -version
+  If it prints the FFmpeg version, you're done.
+
+License: GPL v3 (see https://ffmpeg.org/legal.html)
+================================================================
