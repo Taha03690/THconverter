@@ -1,0 +1,15 @@
+{
+  "theme": "dark",
+  "accent": "#6C5CE7",
+  "output_dir": "D:/Downloads/New folder (2)",
+  "default_quality": "high",
+  "ffmpeg_path": "",
+  "ffprobe_path": "",
+  "max_concurrent": 2,
+  "hw_accel": "none",
+  "last_video_format": "mp4",
+  "last_audio_format": "mp3",
+  "last_extract_format": "mp3",
+  "overwrite_output": false,
+  "preserve_metadata": true
+}
