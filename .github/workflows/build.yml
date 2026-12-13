@@ -1,0 +1,134 @@
+name: Build THcnverter for Windows & Linux
+
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+jobs:
+  # ============================================================
+  # 1) ساخت ویندوز (x64 و arm64)
+  # ============================================================
+  build-windows:
+    runs-on: windows-latest
+    strategy:
+      matrix:
+        arch: [ x64, arm64 ]
+        include:
+          - arch: x64
+            btbn_name: win64
+          - arch: arm64
+            btbn_name: winarm64
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.11'
+
+    # --- ساخت پوشه‌ها و دانلود FFmpeg ---
+    - name: Prepare binaries directory & download FFmpeg
+      shell: pwsh
+      run: |
+        $dest = "binaries\windows\${{ matrix.arch }}"
+        New-Item -ItemType Directory -Force -Path $dest | Out-Null
+
+        $url = "https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-${{ matrix.btbn_name }}-gpl.zip"
+        Write-Host "Downloading $url"
+        Invoke-WebRequest -Uri $url -OutFile ffmpeg.zip
+
+        Expand-Archive ffmpeg.zip -DestinationPath ffmpeg-temp -Force
+
+        # فایل‌های ffmpeg.exe و ffprobe.exe داخل bin هستند
+        $bin = Get-ChildItem -Recurse -Filter "ffmpeg.exe" -Path ffmpeg-temp | Select-Object -First 1 | Split-Path
+        Copy-Item "$bin\ffmpeg.exe" $dest
+        Copy-Item "$bin\ffprobe.exe" $dest
+
+        # پاکسازی
+        Remove-Item -Recurse -Force ffmpeg-temp
+        Remove-Item ffmpeg.zip
+
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install PySide6 pyinstaller
+
+    - name: Build with PyInstaller
+      run: |
+        pyinstaller --noconfirm --windowed --name THcnverter `
+          --add-data "binaries;binaries" `
+          --add-data "icon.ico;." `
+          --icon icon.ico `
+          app.py
+
+    - name: Upload artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: THcnverter-Windows-${{ matrix.arch }}
+        path: dist/THcnverter/
+        if-no-files-found: error
+
+  # ============================================================
+  # 2) ساخت لینوکس (x64 و arm64)
+  # ============================================================
+  build-linux:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        arch: [ x64, arm64 ]
+        include:
+          - arch: x64
+            btbn_name: linux64
+          - arch: arm64
+            btbn_name: linuxarm64
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.11'
+
+    # --- ساخت پوشه‌ها و دانلود FFmpeg ---
+    - name: Prepare binaries directory & download FFmpeg
+      run: |
+        DEST="binaries/linux/${{ matrix.arch }}"
+        mkdir -p "$DEST"
+
+        URL="https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-${{ matrix.btbn_name }}-gpl.tar.xz"
+        echo "Downloading $URL"
+        curl -sSL "$URL" -o ffmpeg.tar.xz
+
+        mkdir -p ffmpeg-temp
+        tar -xf ffmpeg.tar.xz -C ffmpeg-temp
+
+        # فایل‌ها داخل پوشه bin هستند
+        BIN=$(find ffmpeg-temp -type f -name "ffmpeg" | head -n 1 | xargs dirname)
+        cp "$BIN/ffmpeg" "$DEST/"
+        cp "$BIN/ffprobe" "$DEST/"
+        chmod +x "$DEST/ffmpeg" "$DEST/ffprobe"
+
+        # پاکسازی
+        rm -rf ffmpeg-temp ffmpeg.tar.xz
+
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install PySide6 pyinstaller
+
+    - name: Build with PyInstaller
+      run: |
+        pyinstaller --noconfirm --windowed --name THcnverter \
+          --add-data "binaries:binaries" \
+          --add-data "icon.ico:." \
+          app.py
+
+    - name: Upload artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: THcnverter-Linux-${{ matrix.arch }}
+        path: dist/THcnverter/
+        if-no-files-found: error
