@@ -1,0 +1,36 @@
+================================================================
+FFmpeg for LINUX (ARM64)
+================================================================
+
+Place these files in THIS folder:
+  - ffmpeg
+  - ffprobe
+
+Download Link (choose one):
+
+  [BtbN - Recommended]
+  https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-linuxarm64-gpl.tar.xz
+
+  [John Van Sickle - Static builds]
+  https://johnvansickle.com/ffmpeg/releases/ffmpeg-release-arm64-static.tar.xz
+
+How to install:
+  1. Download the .tar.xz archive above.
+  2. Extract it:
+         tar -xf ffmpeg-master-latest-linuxarm64-gpl.tar.xz
+  3. Go into the extracted folder's "bin" directory.
+  4. Copy "ffmpeg" and "ffprobe" into THIS folder.
+  5. Make them executable:
+         chmod +x ffmpeg ffprobe
+  6. Delete this DOWNLOAD.txt file (optional).
+
+Verify:
+  Open a terminal in this folder and run:
+      ./ffmpeg -version
+  If it prints the FFmpeg version, you're done.
+
+Note: ARM64 builds are for Raspberry Pi, AWS Graviton, Apple Silicon VMs, etc.
+For normal x64 Linux machines, use the linux/x64 folder instead.
+
+License: GPL v3 (see https://ffmpeg.org/legal.html)
+================================================================
