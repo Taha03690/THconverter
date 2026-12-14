@@ -15,6 +15,11 @@ All conversion is performed by **FFmpeg** with real progress monitoring via `-pr
 - 🧠 Queue with configurable max concurrency
 - 💾 Persistent settings (JSON next to `app.py`)
 
+  ## Preview
+
+ ![THconventer Screenshot](image.png)
+
+
 ## Requirements
 
 - Python **3.11+**
